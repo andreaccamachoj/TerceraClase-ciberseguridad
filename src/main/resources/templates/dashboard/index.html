@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout('Dashboard', ~{::body-content})}">
+<body>
+
+<th:block th:fragment="body-content">
+
+    <!-- Navbar -->
+    <nav class="dash-navbar">
+        <div class="dash-brand">
+            <div class="dash-brand-icon">
+                <i class="bi bi-shield-lock-fill" style="color:#fff; font-size:0.8rem;"></i>
+            </div>
+            SecureApp
+        </div>
+        <div class="dash-user">
+            <div class="dash-avatar"
+                 th:text="${#strings.toUpperCase(#strings.substring(username,0,1))}">U</div>
+            <span th:text="${username}" style="color:var(--text-primary); font-weight:500;">usuario</span>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="btn-logout">
+                    <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Contenido -->
+    <main class="dash-content">
+
+        <div style="animation:cardIn 0.35s cubic-bezier(0.4,0,0.2,1) both;">
+            <p class="dash-welcome">Hola, <span th:text="${username}">usuario</span> 👋</p>
+            <p class="dash-meta">Sesión activa · Autenticado correctamente</p>
+        </div>
+
+        <!-- Info de cuenta -->
+        <div class="dash-card">
+            <div class="dash-card-title">
+                <i class="bi bi-person-badge" style="margin-right:0.4rem;"></i>
+                Información de la cuenta
+            </div>
+            <div class="info-row">
+                <span class="info-label">Usuario</span>
+                <span class="info-value" th:text="${username}">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value" th:text="${email != null ? email : '—'}">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Cuenta creada</span>
+                <span class="info-value"
+                      th:text="${createdAt != null ? #temporals.format(createdAt,'dd/MM/yyyy HH:mm') : '—'}">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Estado</span>
+                <span class="badge-active">● Activo</span>
+            </div>
+        </div>
+
+        <!-- Seguridad activa -->
+        <div class="dash-card">
+            <div class="dash-card-title">
+                <i class="bi bi-shield-check" style="margin-right:0.4rem;"></i>
+                Protecciones de seguridad activas
+            </div>
+            <div class="info-row">
+                <span class="info-label"><i class="bi bi-key" style="color:var(--accent); margin-right:0.4rem;"></i>Hashing de contraseña</span>
+                <span class="badge-active">BCrypt · Factor 12</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label"><i class="bi bi-chat-square-x" style="color:var(--accent); margin-right:0.4rem;"></i>Mensajes genéricos en login</span>
+                <span class="badge-active">OWASP #2 ✓</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label"><i class="bi bi-robot" style="color:var(--accent); margin-right:0.4rem;"></i>Protección contra bots</span>
+                <span class="badge-active">Turnstile ✓</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label"><i class="bi bi-shield-shaded" style="color:var(--accent); margin-right:0.4rem;"></i>Protección CSRF</span>
+                <span class="badge-active">Spring Security ✓</span>
+            </div>
+        </div>
+
+    </main>
+
+</th:block>
+
+</body>
+</html>

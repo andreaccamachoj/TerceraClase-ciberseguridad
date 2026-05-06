@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Iniciar sesión', ~{::body-content})}">
+<body>
+
+<th:block th:fragment="body-content">
+    <div class="auth-wrapper">
+        <div class="auth-card">
+
+            <div class="auth-brand">
+                <div class="auth-brand-icon">
+                    <i class="bi bi-shield-lock-fill" style="color:#fff;"></i>
+                </div>
+                <span class="auth-brand-name">SecureApp</span>
+            </div>
+
+            <h1 class="auth-title">Bienvenido de nuevo</h1>
+            <p class="auth-subtitle">Ingresa tus credenciales para continuar.</p>
+
+            <!-- Error CAPTCHA -->
+            <div th:if="${param.error != null and param.error[0] == 'captcha'}"
+                 class="alert-auth alert-warning" role="alert">
+                <i class="bi bi-shield-exclamation"></i>
+                <span>Verificación de seguridad fallida. Completa el CAPTCHA e intenta de nuevo.</span>
+            </div>
+
+            <!-- Error credenciales — MENSAJE GENÉRICO (OWASP #2) -->
+            <div th:if="${param.error != null and param.error[0] != 'captcha'}"
+                 class="alert-auth alert-danger" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span>Usuario o contraseña incorrectos.</span>
+            </div>
+
+            <!-- Registro exitoso -->
+            <div th:if="${param.registered != null}"
+                 class="alert-auth alert-success" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Cuenta creada correctamente. Ya puedes iniciar sesión.</span>
+            </div>
+
+            <!-- Logout -->
+            <div th:if="${param.logout != null}"
+                 class="alert-auth alert-success" role="alert">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Sesión cerrada correctamente.</span>
+            </div>
+
+            <form th:action="@{/login}"
+                  th:object="${loginForm}"
+                  method="post"
+                  id="loginForm"
+                  novalidate>
+
+                <div class="mb-field">
+                    <label for="username" class="form-label">Usuario</label>
+                    <div class="input-wrapper">
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               class="form-control"
+                               placeholder="tu_usuario"
+                               autocomplete="username"
+                               autofocus/>
+                        <i class="bi bi-person input-icon"></i>
+                        <div class="invalid-feedback" id="username-error" style="display:none;">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span id="username-error-text"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-field">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <div class="input-wrapper input-wrapper-pass">
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="••••••••"
+                               autocomplete="current-password"/>
+                        <i class="bi bi-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="togglePassword" tabindex="-1">
+                            <i class="bi bi-eye" id="toggleIcon"></i>
+                        </button>
+                        <div class="invalid-feedback" id="password-error" style="display:none;">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span id="password-error-text"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Widget CAPTCHA: solo si está habilitado -->
+                <div th:if="${!captchaDisabled}" class="captcha-wrapper">
+                    <div class="cf-turnstile"
+                         th:attr="data-sitekey=${turnstileSiteKey}"
+                         data-theme="dark"
+                         data-callback="onCaptchaSuccess"
+                         data-expired-callback="onCaptchaExpired"
+                         data-error-callback="onCaptchaError">
+                    </div>
+                </div>
+
+                <!--
+                    captchaDisabled=true  → botón habilitado (sin CAPTCHA en desarrollo)
+                    captchaDisabled=false → botón deshabilitado hasta que el widget valide
+                -->
+                <button type="submit"
+                        id="submitBtn"
+                        class="btn-auth"
+                        th:attr="disabled=${!captchaDisabled} ? 'disabled' : null">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Iniciar sesión
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                ¿No tienes cuenta? <a th:href="@{/register}">Crear cuenta</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function onCaptchaSuccess() { document.getElementById('submitBtn').disabled = false; }
+        function onCaptchaExpired() { document.getElementById('submitBtn').disabled = true; }
+        function onCaptchaError()   { document.getElementById('submitBtn').disabled = true; }
+
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const input = document.getElementById('password');
+            const icon  = document.getElementById('toggleIcon');
+            const show  = input.type === 'password';
+            input.type     = show ? 'text' : 'password';
+            icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            let valid = true;
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            if (!username) { showErr('username', 'El nombre de usuario es obligatorio.'); valid = false; }
+            else hideErr('username');
+            if (!password) { showErr('password', 'La contraseña es obligatoria.'); valid = false; }
+            else hideErr('password');
+            if (!valid) e.preventDefault();
+        });
+
+        function showErr(id, msg) {
+            document.getElementById(id).classList.add('is-invalid');
+            document.getElementById(id + '-error').style.display = 'flex';
+            document.getElementById(id + '-error-text').textContent = msg;
+        }
+        function hideErr(id) {
+            document.getElementById(id).classList.remove('is-invalid');
+            document.getElementById(id + '-error').style.display = 'none';
+        }
+        ['username', 'password'].forEach(id =>
+            document.getElementById(id).addEventListener('input', () => hideErr(id))
+        );
+    </script>
+</th:block>
+
+</body>
+</html>

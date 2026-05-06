@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Crear cuenta', ~{::body-content})}">
+<body>
+
+<th:block th:fragment="body-content">
+    <div class="auth-wrapper">
+        <div class="auth-card auth-card-wide">
+
+            <div class="auth-brand">
+                <div class="auth-brand-icon">
+                    <i class="bi bi-shield-lock-fill" style="color:#fff;"></i>
+                </div>
+                <span class="auth-brand-name">SecureApp</span>
+            </div>
+
+            <h1 class="auth-title">Crear cuenta</h1>
+            <p class="auth-subtitle">Completa los datos para registrarte.</p>
+
+            <div th:if="${errorMessage}" class="alert-auth alert-danger" role="alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <div th:if="${param.error != null and param.error[0] == 'captcha'}"
+                 class="alert-auth alert-warning" role="alert">
+                <i class="bi bi-shield-exclamation"></i>
+                <span>Verificación de seguridad fallida. Completa el CAPTCHA e intenta de nuevo.</span>
+            </div>
+
+            <form th:action="@{/register}"
+                  th:object="${registerForm}"
+                  method="post"
+                  id="registerForm"
+                  novalidate>
+
+                <div class="mb-field">
+                    <label for="username" class="form-label">Nombre de usuario</label>
+                    <div class="input-wrapper">
+                        <input type="text"
+                               id="username"
+                               th:field="*{username}"
+                               class="form-control form-mono"
+                               th:classappend="${#fields.hasErrors('username')} ? ' is-invalid'"
+                               placeholder="ej: juan_perez"
+                               autocomplete="username"
+                               autofocus
+                               minlength="3" maxlength="50"/>
+                        <i class="bi bi-at input-icon"></i>
+                        <div th:if="${#fields.hasErrors('username')}" class="invalid-feedback">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:errors="*{username}"></span>
+                        </div>
+                        <div class="invalid-feedback" id="username-error" style="display:none;">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span id="username-error-text"></span>
+                        </div>
+                    </div>
+                    <div style="font-size:0.73rem;color:var(--text-muted);margin-top:0.25rem;">
+                        Mínimo 3 caracteres, sin espacios.
+                    </div>
+                </div>
+
+                <div class="mb-field">
+                    <label for="email" class="form-label">Correo electrónico</label>
+                    <div class="input-wrapper">
+                        <input type="email"
+                               id="email"
+                               th:field="*{email}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('email')} ? ' is-invalid'"
+                               placeholder="correo@ejemplo.com"
+                               autocomplete="email"
+                               maxlength="100"/>
+                        <i class="bi bi-envelope input-icon"></i>
+                        <div th:if="${#fields.hasErrors('email')}" class="invalid-feedback">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:errors="*{email}"></span>
+                        </div>
+                        <div class="invalid-feedback" id="email-error" style="display:none;">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span id="email-error-text"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-field">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <div class="input-wrapper input-wrapper-pass">
+                        <input type="password"
+                               id="password"
+                               th:field="*{password}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('password')} ? ' is-invalid'"
+                               placeholder="Mínimo 8 caracteres"
+                               autocomplete="new-password"
+                               minlength="8" maxlength="100"/>
+                        <i class="bi bi-lock input-icon"></i>
+                        <button type="button" class="password-toggle" id="togglePassword" tabindex="-1">
+                            <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                        </button>
+                        <div th:if="${#fields.hasErrors('password')}" class="invalid-feedback">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:errors="*{password}"></span>
+                        </div>
+                        <div class="invalid-feedback" id="password-error" style="display:none;">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span id="password-error-text"></span>
+                        </div>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="bar1"></div>
+                        <div class="strength-bar" id="bar2"></div>
+                        <div class="strength-bar" id="bar3"></div>
+                        <div class="strength-bar" id="bar4"></div>
+                    </div>
+                    <div class="strength-label" id="strengthLabel"></div>
+                </div>
+
+                <div class="mb-field">
+                    <label for="confirmPassword" class="form-label">Confirmar contraseña</label>
+                    <div class="input-wrapper input-wrapper-pass">
+                        <input type="password"
+                               id="confirmPassword"
+                               th:field="*{confirmPassword}"
+                               class="form-control"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? ' is-invalid'"
+                               placeholder="Repite la contraseña"
+                               autocomplete="new-password"/>
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <button type="button" class="password-toggle" id="toggleConfirm" tabindex="-1">
+                            <i class="bi bi-eye" id="toggleConfirmIcon"></i>
+                        </button>
+                        <div th:if="${#fields.hasErrors('confirmPassword')}" class="invalid-feedback">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span th:errors="*{confirmPassword}"></span>
+                        </div>
+                        <div class="invalid-feedback" id="confirm-error" style="display:none;">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span id="confirm-error-text"></span>
+                        </div>
+                    </div>
+                    <div id="matchIndicator" style="font-size:0.73rem;margin-top:0.3rem;min-height:1rem;"></div>
+                </div>
+
+                <!-- CAPTCHA: solo visible si captchaDisabled=false (viene del modelo via AuthController) -->
+                <div th:if="${!captchaDisabled}" class="captcha-wrapper">
+                    <div class="cf-turnstile"
+                         th:attr="data-sitekey=${turnstileSiteKey}"
+                         data-theme="dark"
+                         data-callback="onCaptchaSuccess"
+                         data-expired-callback="onCaptchaExpired"
+                         data-error-callback="onCaptchaError">
+                    </div>
+                </div>
+
+                <!-- th:attr con disabled: si captchaDisabled=true el atributo NO se renderiza -->
+                <button type="submit"
+                        id="submitBtn"
+                        class="btn-auth"
+                        th:attrappend="disabled=${!captchaDisabled} ? 'disabled'">
+                    <i class="bi bi-person-plus"></i>
+                    Crear cuenta
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                ¿Ya tienes cuenta? <a th:href="@{/login}">Iniciar sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let captchaValid = false;
+        function onCaptchaSuccess() { captchaValid = true;  document.getElementById('submitBtn').disabled = false; }
+        function onCaptchaExpired() { captchaValid = false; document.getElementById('submitBtn').disabled = true; }
+        function onCaptchaError()   { captchaValid = false; document.getElementById('submitBtn').disabled = true; }
+
+        function setupToggle(btnId, inputId, iconId) {
+            document.getElementById(btnId).addEventListener('click', function () {
+                const input = document.getElementById(inputId);
+                const icon  = document.getElementById(iconId);
+                const show  = input.type === 'password';
+                input.type     = show ? 'text' : 'password';
+                icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+            });
+        }
+        setupToggle('togglePassword', 'password', 'togglePasswordIcon');
+        setupToggle('toggleConfirm',  'confirmPassword', 'toggleConfirmIcon');
+
+        const bars  = [1,2,3,4].map(n => document.getElementById('bar' + n));
+        const lbl   = document.getElementById('strengthLabel');
+        const LEVELS = [
+            { cls:'',       text:'',                   color:'var(--text-muted)' },
+            { cls:'weak',   text:'Muy débil',           color:'var(--danger)'    },
+            { cls:'weak',   text:'Débil',               color:'#f59e0b'          },
+            { cls:'medium', text:'Aceptable',           color:'#f59e0b'          },
+            { cls:'strong', text:'✓ Contraseña fuerte', color:'var(--success)'   },
+        ];
+        function score(pw) {
+            let s = 0;
+            if (pw.length >= 8)  s++;
+            if (pw.length >= 12) s++;
+            if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+            if (/[0-9]/.test(pw)) s++;
+            if (/[^A-Za-z0-9]/.test(pw)) s++;
+            return Math.min(s, 4);
+        }
+        document.getElementById('password').addEventListener('input', function () {
+            const s = this.value ? score(this.value) : 0;
+            bars.forEach((b, i) => b.className = 'strength-bar ' + (i < s ? LEVELS[s].cls : ''));
+            lbl.textContent = LEVELS[s].text;
+            lbl.style.color = LEVELS[s].color;
+            checkMatch();
+        });
+
+        const matchEl = document.getElementById('matchIndicator');
+        function checkMatch() {
+            const pw  = document.getElementById('password').value;
+            const cpw = document.getElementById('confirmPassword').value;
+            if (!cpw) { matchEl.innerHTML = ''; return; }
+            matchEl.innerHTML = pw === cpw
+                ? '<span style="color:var(--success)"><i class="bi bi-check-circle-fill"></i> Las contraseñas coinciden</span>'
+                : '<span style="color:var(--danger)"><i class="bi bi-x-circle-fill"></i> Las contraseñas no coinciden</span>';
+        }
+        document.getElementById('confirmPassword').addEventListener('input', checkMatch);
+
+        document.getElementById('registerForm').addEventListener('submit', function (e) {
+            let valid = true;
+            const username = document.getElementById('username').value.trim();
+            const email    = document.getElementById('email').value.trim();
+            const pw       = document.getElementById('password').value;
+            const cpw      = document.getElementById('confirmPassword').value;
+            const emailRe  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!username)                { showErr('username', 'El usuario es obligatorio.');   valid = false; }
+            else if (username.length < 3) { showErr('username', 'Mínimo 3 caracteres.');         valid = false; }
+            else if (/\s/.test(username)) { showErr('username', 'Sin espacios.');                valid = false; }
+            else hideErr('username');
+
+            if (!email)                   { showErr('email', 'El email es obligatorio.');        valid = false; }
+            else if (!emailRe.test(email)){ showErr('email', 'Email inválido.');                 valid = false; }
+            else hideErr('email');
+
+            if (!pw)               { showErr('password', 'La contraseña es obligatoria.');       valid = false; }
+            else if (pw.length < 8){ showErr('password', 'Mínimo 8 caracteres.');               valid = false; }
+            else hideErr('password');
+
+            if (!cpw)        { showErr('confirmPassword', 'Confirma la contraseña.');            valid = false; }
+            else if (pw!==cpw){ showErr('confirmPassword', 'Las contraseñas no coinciden.');     valid = false; }
+            else hideErr('confirmPassword');
+
+            if (!valid) e.preventDefault();
+        });
+
+        const ERR = {
+            username:        ['username',        'username-error', 'username-error-text'],
+            email:           ['email',           'email-error',    'email-error-text'   ],
+            password:        ['password',        'password-error', 'password-error-text'],
+            confirmPassword: ['confirmPassword', 'confirm-error',  'confirm-error-text' ],
+        };
+        function showErr(f, msg) {
+            document.getElementById(ERR[f][0]).classList.add('is-invalid');
+            document.getElementById(ERR[f][1]).style.display = 'flex';
+            document.getElementById(ERR[f][2]).textContent = msg;
+        }
+        function hideErr(f) {
+            document.getElementById(ERR[f][0]).classList.remove('is-invalid');
+            document.getElementById(ERR[f][1]).style.display = 'none';
+        }
+        Object.keys(ERR).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', () => hideErr(id));
+        });
+    </script>
+</th:block>
+
+</body>
+</html>
