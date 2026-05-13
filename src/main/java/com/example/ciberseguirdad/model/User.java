@@ -25,7 +25,7 @@ public class User {
     private String email;
 
     @Column(nullable = false)
-    private String password; // Siempre almacenado como hash BCrypt
+    private String password;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

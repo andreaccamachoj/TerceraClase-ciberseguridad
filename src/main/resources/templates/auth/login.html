@@ -46,11 +46,15 @@
                 <span>Sesión cerrada correctamente.</span>
             </div>
 
-            <form th:action="@{/login}"
+            <form action="/login"
                   th:object="${loginForm}"
                   method="post"
                   id="loginForm"
                   novalidate>
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
 
                 <div class="mb-field">
                     <label for="username" class="form-label">Usuario</label>

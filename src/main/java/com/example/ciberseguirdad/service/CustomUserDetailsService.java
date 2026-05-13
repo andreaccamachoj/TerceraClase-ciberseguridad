@@ -1,5 +1,6 @@
 package com.example.ciberseguirdad.service;
 
+import com.example.ciberseguirdad.dto.validation.SqlInjectionGuard;
 import com.example.ciberseguirdad.model.User;
 import com.example.ciberseguirdad.repository.UserRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -16,9 +17,12 @@ import java.util.List;
 public class CustomUserDetailsService implements UserDetailsService {
 
     private final UserRepository userRepository;
+    private final SqlInjectionGuard sqlInjectionGuard;
 
-    public CustomUserDetailsService(UserRepository userRepository) {
+    public CustomUserDetailsService(UserRepository userRepository,
+                                    SqlInjectionGuard sqlInjectionGuard) {
         this.userRepository = userRepository;
+        this.sqlInjectionGuard = sqlInjectionGuard;
     }
 
     @Override
@@ -26,25 +30,18 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username)
             throws UsernameNotFoundException {
 
-        // Buscar el usuario por username (normalizado a minúsculas al registrar)
+        if (!sqlInjectionGuard.isSafe(username)) {
+            throw new UsernameNotFoundException("El campo contiene caracteres no permitidos.");
+        }
+
         User user = userRepository.findByUsername(username.trim().toLowerCase())
                 .orElseThrow(() ->
-                        // NOTA DE SEGURIDAD: aunque lanzamos una excepción con el username,
-                        // Spring Security (con hideUserNotFoundExceptions=true) la convierte
-                        // en BadCredentialsException antes de llegar al cliente.
-                        // El log de este mensaje es solo interno — nunca llega al navegador.
-                        new UsernameNotFoundException(
-                                "Usuario no encontrado: " + username
-                        )
+                        new UsernameNotFoundException("Credenciales inválidas")
                 );
 
-        // Construir el UserDetails de Spring Security con:
-        // - username
-        // - password (hash BCrypt tal como está en la BD)
-        // - authorities (rol básico ROLE_USER)
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
-                user.getPassword(),  // Spring Security compara el hash con BCryptPasswordEncoder
+                user.getPassword(),
                 true,                // enabled
                 true,                // accountNonExpired
                 true,                // credentialsNonExpired

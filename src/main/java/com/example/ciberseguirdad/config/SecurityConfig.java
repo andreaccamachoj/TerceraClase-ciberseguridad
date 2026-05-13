@@ -9,9 +9,13 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 
 @Configuration
 @EnableWebSecurity
@@ -27,16 +31,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public BCryptPasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
+    public PasswordEncoder passwordEncoder() {
+        return new Argon2PasswordEncoder(16, 32, 1, 19456, 2);
     }
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder());
-        // true por defecto: convierte UsernameNotFoundException en BadCredentialsException
-        // → mismo mensaje de error para "usuario no existe" y "password incorrecto" (OWASP #2)
         provider.setHideUserNotFoundExceptions(true);
         return provider;
     }
@@ -47,12 +49,6 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    /**
-     * CaptchaFilter como @Bean sin @Component en la clase.
-     * Así Spring Boot NO lo registra en el FilterChain de Tomcat
-     * y solo vive dentro de la cadena de Spring Security.
-     * Evita el doble registro que causa "too many redirects".
-     */
     @Bean
     public CaptchaFilter captchaFilter() {
         return new CaptchaFilter(captchaService);
@@ -62,11 +58,6 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        // --- Rutas públicas ---
-                        // IMPORTANTE: /login Y /register deben estar aquí.
-                        // Si /register no está en esta lista, Spring Security
-                        // intercepta el GET /register, detecta que no hay sesión
-                        // y redirige a /login en lugar de mostrar el formulario.
                         .requestMatchers(
                                 "/login",
                                 "/register",
@@ -108,8 +99,14 @@ public class SecurityConfig {
 
                 // CSRF activo; solo ignorado para H2 Console (desarrollo)
                 .csrf(csrf -> csrf
+                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRequestHandler(new XorCsrfTokenRequestAttributeHandler())
                         .ignoringRequestMatchers("/h2-console/**")
+                )// En SecurityConfig.java, dentro de filterChain()
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 );
+
 
         return http.build();
     }

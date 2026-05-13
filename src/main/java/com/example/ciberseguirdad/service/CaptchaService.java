@@ -21,24 +21,15 @@ public class CaptchaService {
     @Value("${turnstile.secret-key}")
     private String secretKey;
 
-    // RestTemplate es thread-safe si no se modifica después de la construcción
     private final RestTemplate restTemplate = new RestTemplate();
 
-    /**
-     * Valida el token CAPTCHA enviado por el widget de Turnstile en el formulario.
-     *
-     * @param token Valor del campo cf-turnstile-response del formulario
-     * @return true si el token es válido, false en cualquier otro caso
-     */
     public boolean validateToken(String token) {
-        // Token ausente o vacío: fallo inmediato sin llamar a la API
         if (token == null || token.isBlank()) {
             log.warn("CAPTCHA: token ausente o vacío");
             return false;
         }
 
         try {
-            // Construir el body como form-data (requerido por la API de Cloudflare)
             MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
             body.add("secret", secretKey);
             body.add("response", token);
@@ -64,7 +55,6 @@ public class CaptchaService {
             return success;
 
         } catch (Exception e) {
-            // Ante cualquier error de red o parsing, denegar por seguridad
             log.error("CAPTCHA: error al contactar API de Cloudflare: {}", e.getMessage());
             return false;
         }
